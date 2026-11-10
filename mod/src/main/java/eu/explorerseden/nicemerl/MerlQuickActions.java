@@ -33,7 +33,9 @@ public final class MerlQuickActions {
 			JsonObject open = new JsonObject();
 			open.addProperty("type", "show_dialog");
 			open.add("dialog", menu(config));
-			actions.add(button("Ask Merl", "Questions about " + config.communityName + " and Minecraft, and a few things Merl can do with you.", open));
+			JsonObject ask = button("Ask Merl", "Questions about " + config.communityName + " and Minecraft, and a few things Merl can do with you.", open);
+			ask.add("label", withIcon("item/knowledge_book", "Ask Merl"));
+			actions.add(ask);
 			NiceMerl.LOGGER.info("Added Merl to the Nice Actions menu");
 		} catch (RuntimeException e) {
 			NiceMerl.LOGGER.warn("Couldn't add Merl to the Nice Actions menu: {}", e.toString());
@@ -136,7 +138,20 @@ public final class MerlQuickActions {
 		return button;
 	}
 
-	private static JsonObject message(String s) {
+	/** An item icon in front of the label, like the other buttons of the menu. */
+	private static JsonArray withIcon(String sprite, String label) {
+		JsonObject icon = new JsonObject();
+		icon.addProperty("atlas", "minecraft:items");
+		icon.addProperty("sprite", sprite);
+		JsonArray full = new JsonArray();
+		full.add("");
+		full.add(icon);
+		full.add(" ");
+		full.add(text(label));
+		return full;
+	}
+
+		private static JsonObject message(String s) {
 		JsonObject body = new JsonObject();
 		body.addProperty("type", "minecraft:plain_message");
 		body.add("contents", text(s));
