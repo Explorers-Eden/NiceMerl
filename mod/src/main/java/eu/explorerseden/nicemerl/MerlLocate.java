@@ -13,7 +13,9 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
@@ -29,9 +31,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
 import me.lucko.fabric.api.permissions.v0.Permissions;
@@ -136,9 +141,21 @@ public final class MerlLocate {
 		BiomeNames biomeNames = names(source.getServer());
 		boolean teleport = canTeleport(source);
 		MinecraftServer server = source.getServer();
+		MerlBorders.Area area = MerlBorders.of(level);
 		// Biome sampling is pure world-generation math, made to run off the server thread.
-		NiceMerl.lookupAsync(() -> level.findClosestBiome3d(wanted::contains, from, BIOME_RADIUS, HORIZONTAL_STEP, VERTICAL_STEP),
+		NiceMerl.lookupAsync(() -> {
+					Pair<BlockPos, Holder<Biome>> inside = closestBiome(level, wanted, from, area);
+					// Nothing inside the borders: is there one beyond them? Then she says so instead of "none nearby".
+					if (inside == null && area.reach(from.getX(), from.getZ()) < BIOME_RADIUS) {
+						return closestBiome(level, wanted, from, null) != null ? BEYOND_BORDER : null;
+					}
+					return inside;
+				},
 				found -> server.execute(() -> {
+					if (found == BEYOND_BORDER) {
+						reply.accept(Component.literal(MerlLines.pick("locate_beyond_border", "biome", asked, "user", user)));
+						return;
+					}
 					if (found == null) {
 						reply.accept(Component.literal(MerlLines.pick("locate_far", "biome", asked,
 								"distance", String.format(Locale.ROOT, "%,d", BIOME_RADIUS), "user", user)));
@@ -157,6 +174,35 @@ public final class MerlLocate {
 				}));
 	}
 
+	/** Stands for "there's one, but only beyond the world border". */
+	private static final Pair<BlockPos, Holder<Biome>> BEYOND_BORDER = Pair.of(BlockPos.ZERO, null);
+
+	/**
+	 * The closest of the wanted biomes, sampled like /locate biome (a spiral out from the player, every
+	 * {@link #HORIZONTAL_STEP} blocks, heights closest to theirs first), but only where players can go: inside
+	 * {@code area}, or anywhere when it's null. Stops early once every ring left is beyond the borders.
+	 */
+	static Pair<BlockPos, Holder<Biome>> closestBiome(ServerLevel level, Set<Holder<Biome>> wanted, BlockPos from, MerlBorders.Area area) {
+		BiomeSource source = level.getChunkSource().getGenerator().getBiomeSource();
+		Set<Holder<Biome>> possible = new HashSet<>(source.possibleBiomes());
+		possible.retainAll(wanted);
+		if (possible.isEmpty()) return null;
+		BiomeResolver resolver = source.createCachingResolver(level.getChunkSource().randomState());
+		int rings = Math.floorDiv(BIOME_RADIUS, HORIZONTAL_STEP);
+		if (area != null) rings = Math.min(rings, (int) Math.ceil(area.reach(from.getX(), from.getZ()) / HORIZONTAL_STEP));
+		int[] heights = Mth.outFromOrigin(from.getY(), level.getMinY() + 1, level.getMaxY() + 1, VERTICAL_STEP).toArray();
+		for (BlockPos.MutableBlockPos step : BlockPos.spiralAround(BlockPos.ZERO, rings, Direction.EAST, Direction.SOUTH)) {
+			int x = from.getX() + step.getX() * HORIZONTAL_STEP, z = from.getZ() + step.getZ() * HORIZONTAL_STEP;
+			if (area != null && !area.inside(x, z)) continue;
+			int qx = QuartPos.fromBlock(x), qz = QuartPos.fromBlock(z);
+			for (int y : heights) {
+				Holder<Biome> biome = resolver.getNoiseBiome(qx, QuartPos.fromBlock(y), qz);
+				if (possible.contains(biome)) return Pair.of(new BlockPos(x, y, z), biome);
+			}
+		}
+		return null;
+	}
+
 	/**
 	 * "Take me to 100 64 -200 (in the nether)": a guide to fixed coordinates, in the named dimension or the player's
 	 * own. Null when the message has no coordinates.
@@ -170,6 +216,9 @@ public final class MerlLocate {
 		if (level == null) level = here;
 		String label = at[1] != null ? "X " + at[0] + ", Y " + at[1] + ", Z " + at[2] : "X " + at[0] + ", Z " + at[2];
 		Identifier dimension = level.dimension().identifier();
+		if (!MerlBorders.of(level).inside(at[0], at[2], 0)) {
+			return Component.literal(MerlLines.pick("coords_beyond_border", "target", label, "user", user));
+		}
 		if (!NiceMerl.config().particleGuide) {
 			return found(MerlLines.pick("coords_noted", "user", user), at[0], at[1], at[2], canTeleport(player.createCommandSourceStack()), null);
 		}
@@ -235,16 +284,17 @@ public final class MerlLocate {
 		}
 		ChunkPos start = ChunkPos.containing(from);
 		long seed = level.getSeed();
+		MerlBorders.Area area = MerlBorders.of(level);
 		if (isSlimeChunk(start.x(), start.z(), seed)) {
 			return Component.literal(MerlLines.pick("slime_here", "y", String.valueOf(SLIME_MAX_Y), "user", user));
 		}
 		if (here) {
 			// "is this a slime chunk?": no, but here's the closest one.
-			ChunkPos closest = closestSlimeChunk(start, from, seed);
+			ChunkPos closest = closestSlimeChunk(start, from, seed, area);
 			return closest == null ? Component.literal(MerlLines.pick("slime_not_here", "user", user))
 					: slimeAnswer("slime_not_here_found", closest, from, user, teleport);
 		}
-		ChunkPos closest = closestSlimeChunk(start, from, seed);
+		ChunkPos closest = closestSlimeChunk(start, from, seed, area);
 		return closest == null ? Component.literal(MerlLines.pick("slime_none", "user", user))
 				: slimeAnswer("slime_found", closest, from, user, teleport);
 	}
@@ -260,14 +310,18 @@ public final class MerlLocate {
 				.withStyle(ChatFormatting.GRAY)).append(NiceMerl.config().particleGuide ? MerlGuide.offer(x, null, z, "the slime chunk") : Component.empty());
 	}
 
-	/** The slime chunk whose middle is closest to the position, or null if there's none nearby. */
-	static ChunkPos closestSlimeChunk(ChunkPos start, BlockPos from, long seed) {
+	/**
+	 * The slime chunk whose middle is closest to the position, or null if there's none nearby. With an area, only
+	 * chunks whose middle players can reach (inside the world border and the Nice Control Center's hard border).
+	 */
+	static ChunkPos closestSlimeChunk(ChunkPos start, BlockPos from, long seed, MerlBorders.Area area) {
 		ChunkPos best = null;
 		double bestDistance = Double.MAX_VALUE;
 		for (int dx = -SLIME_RADIUS; dx <= SLIME_RADIUS; dx++) {
 			for (int dz = -SLIME_RADIUS; dz <= SLIME_RADIUS; dz++) {
 				int x = start.x() + dx, z = start.z() + dz;
 				if (!isSlimeChunk(x, z, seed)) continue;
+				if (area != null && !area.inside(x * 16 + 8, z * 16 + 8)) continue;
 				double ex = x * 16 + 8 - from.getX(), ez = z * 16 + 8 - from.getZ();
 				double d = ex * ex + ez * ez;
 				if (d < bestDistance) {

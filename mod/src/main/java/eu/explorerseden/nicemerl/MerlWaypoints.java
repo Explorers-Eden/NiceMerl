@@ -64,9 +64,21 @@ public final class MerlWaypoints {
 		List<Hub> byOwner = named != null ? List.of() : hubs.stream()
 				.filter(h -> h.owner().length() >= 3 && !h.owner().equalsIgnoreCase(user) && flat.contains(h.owner().toLowerCase(Locale.ROOT))).toList();
 		if (!byOwner.isEmpty()) hubs = byOwner;
+		// Hubs beyond the world border (or the Nice Control Center's hard border) can't be walked to.
+		MerlBorders.Area area = MerlBorders.of(source.getLevel());
+		if (named != null && named.dimension().equals(here) && !area.inside(named.pos().getX(), named.pos().getZ(), 0)) {
+			MerlCommand.replyTo(source, Component.literal(MerlLines.pick("waypoint_beyond_border", "user", user, "waypoint", named.name())));
+			return true;
+		}
 		List<Hub> nearby = hubs.stream().filter(h -> h.dimension().equals(here))
+				.filter(h -> area.inside(h.pos().getX(), h.pos().getZ(), 0))
 				.sorted(Comparator.comparingDouble(h -> h.pos().distSqr(from))).toList();
 		Hub hub = named != null ? named : nearby.isEmpty() ? null : nearby.get(0);
+		if (hub == null && hubs.stream().anyMatch(h -> h.dimension().equals(here))) {
+			// There are some here, but all beyond the border.
+			MerlCommand.replyTo(source, Component.literal(MerlLines.pick("waypoint_none_inside_border", "user", user)));
+			return true;
+		}
 		if (hub == null) {
 			// None in this dimension: say where they are.
 			Hub other = hubs.get(0);

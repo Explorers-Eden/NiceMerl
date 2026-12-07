@@ -1,3 +1,7 @@
 # Minecraft Version(s): 26.3
-## Nice Actions menu
-- The **Ask Merl** button has an icon (a knowledge book) in front of its name, like the other buttons of the menu
+## World borders
+- Merl never sends you past the world border: when the closest biome, slime chunk or waypoint is on the other side, she finds the closest one inside it instead
+- If there's none inside, she says it's beyond the world border (instead of "none nearby")
+- *"Take me to …"* coordinates beyond the world border get a "can't take you there" instead of a guide
+- Hide and seek: Merl never hides beyond the world border
+- With the Nice Control Center, its hard border counts too, square or round (the outer wilds between the soft and the hard border are still fine)

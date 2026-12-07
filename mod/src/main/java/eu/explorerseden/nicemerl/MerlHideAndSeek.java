@@ -167,11 +167,12 @@ final class MerlHideAndSeek {
 		boolean outdoors = level.canSeeSky(feet.above());
 		Vec3 eyes = player.getEyePosition();
 		Vec3 fallback = null;
+		MerlBorders.Area area = MerlBorders.of(level);
 		for (int i = 0; i < TRIES; i++) {
 			double angle = random.nextDouble(Math.PI * 2), radius = random.nextDouble(MIN_DISTANCE, MAX_DISTANCE);
 			int x = feet.getX() + (int) Math.round(Math.cos(angle) * radius);
 			int z = feet.getZ() + (int) Math.round(Math.sin(angle) * radius);
-			if (!level.getChunkSource().hasChunk(x >> 4, z >> 4)) continue;
+			if (!level.getChunkSource().hasChunk(x >> 4, z >> 4) || !area.inside(x, z, 2)) continue;
 			for (int dy = 6; dy >= -6; dy--) {
 				BlockPos at = new BlockPos(x, feet.getY() + dy, z);
 				if (!MerlPath.standable(level, at) || level.canSeeSky(at.above()) != outdoors) continue;

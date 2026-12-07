@@ -44830,6 +44830,36 @@
       "Mhm! This is {biome}.",
       "Okay, {user}! You're already in {biome}!"
     ],
+    "locate_beyond_border": [
+      "The closest {biome} is beyond the world border, {user}. I won't send you there!",
+      "There is a {biome}, but only past the world border. Out of reach, sorry!",
+      "Hmm, no {biome} inside the world border. The only ones I found are on the other side.",
+      "No {biome} on our side of the world border, {user}.",
+      "I found {biome}, but it's beyond the border. Nobody can get there!",
+      "Sorry, {user}, every {biome} near you is past the world border.",
+      "The world border is in the way: no {biome} inside it.",
+      "{biome}? Only beyond the world border, I'm afraid."
+    ],
+    "coords_beyond_border": [
+      "{target} is beyond the world border, {user}. I can't take you there!",
+      "That spot is past the world border. Nobody can get there!",
+      "Hmm, {target} is outside the world border. Pick a spot inside it?",
+      "Sorry, {user}, {target} is on the other side of the world border.",
+      "The world border is in the way: {target} is out of reach.",
+      "I can't guide you to {target}, it's beyond the world border."
+    ],
+    "waypoint_beyond_border": [
+      "{waypoint} is beyond the world border, {user}. Nobody can walk there!",
+      "Hmm, {waypoint} is past the world border, so I can't take you there.",
+      "Sorry, {user}, {waypoint} is on the other side of the world border.",
+      "{waypoint} is out of reach, beyond the world border."
+    ],
+    "waypoint_none_inside_border": [
+      "All the waypoints here are beyond the world border, {user}. None you can reach!",
+      "Hmm, every waypoint in this dimension is past the world border.",
+      "Sorry, {user}, there's no waypoint inside the world border here.",
+      "The only waypoints here are beyond the world border. Out of reach!"
+    ],
     "locate_far": [
       "I looked {distance} blocks in every direction and found no {biome}. Maybe try again from somewhere else?",
       "Hmm, no {biome} within {distance} blocks of you. Try again after traveling a bit!",
