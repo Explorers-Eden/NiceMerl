@@ -5,11 +5,11 @@ Name: NiceMerl
 
 Meta Data:
   Versions:
-    - 26.3
+    - 26.4
   Loaders:
     - fabric
 
 Details:
   Version type: Release
-  Version number: 1.8.2
-  Version subtitle: "Release v1.8.2"
+  Version number: 1.9.1
+  Version subtitle: "Release v1.9.1"

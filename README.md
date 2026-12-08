@@ -11,7 +11,7 @@ NiceMerl answers questions about the Explorer's Eden projects by searching the [
 | | Folder | Where | Runs as |
 |---|---|---|---|
 | 🤖 **Discord bot** | [`bot/`](bot) | one Discord channel | Docker image `niceron/nicemerl`, deployed with Portainer + Watchtower |
-| ⛏️ **Fabric mod** | [`mod/`](mod) | in-game, `/merl <question>` | server-side mod for Minecraft 26.3, published as GitHub releases |
+| ⛏️ **Fabric mod** | [`mod/`](mod) | in-game, `/merl <question>` | server-side mod for Minecraft 26.4, published as GitHub releases |
 
 Neither uses a chatbot AI or a paid API, so there are no running costs. Both download the public wiki pages on startup and every 6 hours, keep a small search index in memory and search it locally. If nothing matches, Merl answers *"I don't know."*, just like the [real one](https://minecraft.wiki/w/Minecraft_Support_Virtual_Agent).
 
@@ -167,7 +167,7 @@ She also does small talk (`/merl thanks`, `/merl tell me a joke`, `/merl give me
 
 Answers are **only visible to the player who asked**. Wiki spoilers are scrambled and revealed on hover. The mod is **server-side only**: players join with an unmodded client.
 
-**Requirements:** Minecraft **26.3**, Fabric Loader ≥ 0.19.5, [Fabric API](https://modrinth.com/mod/fabric-api) and Java 25. [LuckPerms](https://luckperms.net) is optional.
+**Requirements:** Minecraft **26.4**, Fabric Loader ≥ 0.20.1, [Fabric API](https://modrinth.com/mod/fabric-api) and Java 25. [LuckPerms](https://luckperms.net) is optional.
 
 ### Commands
 

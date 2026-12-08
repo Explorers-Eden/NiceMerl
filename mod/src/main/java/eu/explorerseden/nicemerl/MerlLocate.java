@@ -35,8 +35,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
 import me.lucko.fabric.api.permissions.v0.Permissions;
@@ -187,7 +187,7 @@ public final class MerlLocate {
 		Set<Holder<Biome>> possible = new HashSet<>(source.possibleBiomes());
 		possible.retainAll(wanted);
 		if (possible.isEmpty()) return null;
-		BiomeResolver resolver = source.createCachingResolver(level.getChunkSource().randomState());
+		NoiseBiomeResolver resolver = source.createCachingResolver(level.getChunkSource().randomState());
 		int rings = Math.floorDiv(BIOME_RADIUS, HORIZONTAL_STEP);
 		if (area != null) rings = Math.min(rings, (int) Math.ceil(area.reach(from.getX(), from.getZ()) / HORIZONTAL_STEP));
 		int[] heights = Mth.outFromOrigin(from.getY(), level.getMinY() + 1, level.getMaxY() + 1, VERTICAL_STEP).toArray();

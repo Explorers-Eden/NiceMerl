@@ -25,6 +25,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -114,21 +116,21 @@ public final class MerlCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("merl")
-				.requires(Permissions.require(PERMISSION_MERL, true))
+				.requires(CommandChecks.require(PERMISSION_MERL, true))
 				.executes(MerlCommand::hello)
-				.then(Commands.argument("question", StringArgumentType.greedyString())
+				.then(Commands.argument("question", StringArgument.greedyString())
 						.executes(MerlCommand::ask)));
 
 		dispatcher.register(Commands.literal("nicemerl")
-				.requires(source -> Permissions.check(source, PERMISSION_TOGGLE, true)
+				.requires(CommandChecks.of(source -> Permissions.check(source, PERMISSION_TOGGLE, true)
 						|| Permissions.check(source, MerlLocate.PERMISSION_LOCATE, true)
 						|| Permissions.check(source, PERMISSION_REINDEX, PermissionLevel.GAMEMASTERS)
-						|| Permissions.check(source, PERMISSION_MANNEQUIN, PermissionLevel.GAMEMASTERS))
+						|| Permissions.check(source, PERMISSION_MANNEQUIN, PermissionLevel.GAMEMASTERS), true))
 				.then(Commands.literal("reindex")
-						.requires(Permissions.require(PERMISSION_REINDEX, PermissionLevel.GAMEMASTERS))
+						.requires(CommandChecks.require(PERMISSION_REINDEX, PermissionLevel.GAMEMASTERS))
 						.executes(MerlCommand::reindex))
 				.then(Commands.literal("guide")
-						.requires(Permissions.require(MerlLocate.PERMISSION_LOCATE, true))
+						.requires(CommandChecks.require(MerlLocate.PERMISSION_LOCATE, true))
 						.then(Commands.literal("stop").executes(MerlCommand::stopGuide))
 						.then(Commands.literal("debug").executes(ctx -> {
 							ServerPlayer p = ctx.getSource().getPlayer();
@@ -137,18 +139,18 @@ public final class MerlCommand {
 									? "Trail debug on: the action bar shows what the path search did." : "Trail debug off."));
 							return 1;
 						}))
-						.then(Commands.argument("x", IntegerArgumentType.integer())
-								.then(Commands.argument("y", StringArgumentType.word())
-										.then(Commands.argument("z", IntegerArgumentType.integer())
-												.then(Commands.argument("target", StringArgumentType.greedyString())
+						.then(Commands.argument("x", IntegerArgument.integer())
+								.then(Commands.argument("y", StringArgument.word())
+										.then(Commands.argument("z", IntegerArgument.integer())
+												.then(Commands.argument("target", StringArgument.greedyString())
 														.executes(MerlCommand::guide))))))
 				.then(Commands.literal("mannequin")
-						.requires(Permissions.require(PERMISSION_MANNEQUIN, PermissionLevel.GAMEMASTERS))
+						.requires(CommandChecks.require(PERMISSION_MANNEQUIN, PermissionLevel.GAMEMASTERS))
 						.executes(ctx -> { reply(ctx.getSource(), MerlMannequin.spawn(ctx.getSource())); return 1; })
 						.then(Commands.literal("remove").executes(ctx -> { reply(ctx.getSource(), MerlMannequin.remove(ctx.getSource())); return 1; })))
 				.then(Commands.literal("quiz")
-						.then(Commands.argument("id", IntegerArgumentType.integer())
-								.then(Commands.argument("answer", IntegerArgumentType.integer(1, 4))
+						.then(Commands.argument("id", IntegerArgument.integer())
+								.then(Commands.argument("answer", IntegerArgument.integer(1, 4))
 										.executes(ctx -> {
 											ServerPlayer p = ctx.getSource().getPlayer();
 											if (p == null || !NiceMerl.config().trivia) return 0;
@@ -191,7 +193,7 @@ public final class MerlCommand {
 	/** /nicemerl comments|celebrate [on|off]; without on/off it flips the setting. */
 	private static LiteralArgumentBuilder<CommandSourceStack> toggle(String setting) {
 		return Commands.literal(setting)
-				.requires(Permissions.require(PERMISSION_TOGGLE, true))
+				.requires(CommandChecks.require(PERMISSION_TOGGLE, true))
 				.executes(ctx -> toggle(ctx, setting, null))
 				.then(Commands.literal("on").executes(ctx -> toggle(ctx, setting, true)))
 				.then(Commands.literal("off").executes(ctx -> toggle(ctx, setting, false)));

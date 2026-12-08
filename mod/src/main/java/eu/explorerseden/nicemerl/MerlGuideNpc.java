@@ -577,7 +577,7 @@ final class MerlGuideNpc {
 		npc.pos = to;
 		npc.yaw = yaw;
 		var connection = npc.owner.connection;
-		connection.send(new ClientboundEntityPositionSyncPacket(npc.body.getId(), PositionPath.of(to), yaw, pitch, true));
+		connection.send(new ClientboundEntityPositionSyncPacket(npc.body.getId(), PositionPath.of(to), yaw, pitch, yaw, true));
 		connection.send(new ClientboundRotateHeadPacket(npc.body, (byte) Math.floor(yaw * 256.0f / 360.0f)));
 	}
 

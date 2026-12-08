@@ -6,7 +6,7 @@ writes each block's average color to bot/data/block_colors.json, which the mod b
 suggested in palettes; everything else (ores, workstations, plants, slabs…) has "pick": false, so a palette can start
 from it ("a palette with cactus") but never suggests it. Run it again after a Minecraft update:
 
-    python mod/tools/scripts/block_colors.py ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar
+    python mod/tools/scripts/block_colors.py ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.4/minecraft-merged-deobf-26.4.jar
 
 Needs Pillow (pip install pillow).
 """
@@ -33,7 +33,8 @@ NOT_PICKED = {"furnace", "blast_furnace", "smoker", "crafting_table", "cartograp
               "bee_nest", "sculk_catalyst", "crafter", "respawn_anchor", "target", "lodestone", "spawner", "trial_spawner",
               "vault", "reinforced_deepslate", "budding_amethyst", "bedrock", "suspicious_sand", "suspicious_gravel",
               "sponge", "wet_sponge", "magma_block", "end_portal_frame", "piston", "sticky_piston", "mycelium",
-              "crimson_nylium", "warped_nylium", "muddy_mangrove_roots", "creaking_heart"}
+              "crimson_nylium", "warped_nylium", "muddy_mangrove_roots", "creaking_heart", "chain_command_block",
+              "repeating_command_block", "brittle_ice"}
 # Biome colors in a plains biome, for blocks colored by the biome (grass, leaves, water…).
 TINTS = {"birch_leaves": (0x80, 0xA7, 0x55), "spruce_leaves": (0x61, 0x99, 0x61), "lily_pad": (0x20, 0x80, 0x30),
          "water": (0x3F, 0x76, 0xE4), "water_cauldron": (0x3F, 0x76, 0xE4), "redstone_wire": (0xC0, 0x00, 0x00),
