@@ -2,7 +2,7 @@
 NiceMerl adds Merl, a friendly helper, to the server. Type `/merl` and a question in chat, and she finds the answer in the Explorer's Eden wiki, the Minecraft Wiki or the server's settings. Only you see her answers. You don't need to install anything.
 
 # Download
-Available on [GitHub](https://github.com/Explorers-Eden/NiceMerl/releases/latest). Needs Minecraft 26.3, Fabric Loader 0.19.5 or newer and Fabric API. LuckPerms is optional.
+Available on [GitHub](https://github.com/Explorers-Eden/NiceMerl/releases/latest). Needs Minecraft 26.4, Fabric Loader 0.20.1 or newer and Fabric API. LuckPerms is optional.
 
 # Asking Merl
 Type `/merl` and your question:

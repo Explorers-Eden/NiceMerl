@@ -6,7 +6,7 @@ enchantments and effects to bot/data/minecraft_names.json, which the mod bundles
 from these names into something else ("minecart" isn't a typo of "minecraft"), and a question that names one ("uses
 for iron ingots") gets the Minecraft Wiki page about it. Run it again after a Minecraft update:
 
-    python mod/tools/scripts/minecraft_names.py ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar
+    python mod/tools/scripts/minecraft_names.py ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.4/minecraft-merged-deobf-26.4.jar
 """
 import json
 import re
