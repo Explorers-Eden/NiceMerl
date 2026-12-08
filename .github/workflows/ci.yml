@@ -449,7 +449,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build the mod jar (version ${{ steps.meta.outputs.version_number }})
-        run: ./gradlew build -Pversion=${{ steps.meta.outputs.version_number }}
+        env:
+          VERSION: ${{ steps.meta.outputs.version_number }}
+        shell: bash  # with pipefail, so tee does not hide a failed build
+        # Maven Central sometimes turns GitHub's runners away (429 Too Many Requests): wait and try again.
+        # Only for failed downloads; a real build error fails right away.
+        run: |
+          for wait in 30 60 120 240 0; do
+            if ./gradlew build "-Pversion=$VERSION" 2>&1 | tee build.log; then exit 0; fi
+            grep -qE "status code (429|5[0-9][0-9])|timed out|Connection reset" build.log || exit 1
+            [ "$wait" = 0 ] && exit 1
+            echo "A download failed, trying again in $wait seconds"
+            sleep "$wait"
+          done
 
       - name: Upload the jar as a workflow artifact
         uses: actions/upload-artifact@v7
