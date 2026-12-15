@@ -2,7 +2,6 @@ package eu.explorerseden.nicemerl;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -292,8 +291,8 @@ public class MerlConfig {
 			wiki.url = wiki.url.replaceAll("/+$", "");
 		}
 		// Write back so new options show up in existing config files.
-		try (Writer writer = Files.newBufferedWriter(path)) {
-			GSON.toJson(config, writer);
+		try {
+			SafeFiles.write(path, GSON.toJson(config));
 		} catch (IOException e) {
 			NiceMerl.LOGGER.warn("Could not write {}", path, e);
 		}

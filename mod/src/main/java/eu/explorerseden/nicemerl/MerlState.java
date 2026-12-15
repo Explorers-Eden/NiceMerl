@@ -2,7 +2,6 @@ package eu.explorerseden.nicemerl;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -187,15 +186,36 @@ public final class MerlState {
 		}
 	}
 
+	/** The newest state.json still to be written; older ones waiting are skipped. */
+	private static final java.util.concurrent.atomic.AtomicReference<String> pending = new java.util.concurrent.atomic.AtomicReference<>();
+	private static final java.util.concurrent.ExecutorService WRITER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+		Thread t = new Thread(r, "NiceMerl state writer");
+		t.setDaemon(true);
+		return t;
+	});
+
+	/** Saves in the background: the game never waits for the disk. Called with the class lock held. */
 	private static void save() {
+		if (pending.getAndSet(GSON.toJson(data)) == null) WRITER.execute(MerlState::writePending);
+	}
+
+	private static void writePending() {
+		String json = pending.getAndSet(null);
+		if (json == null) return;
 		Path path = path();
 		try {
-			Files.createDirectories(path.getParent());
-			try (Writer writer = Files.newBufferedWriter(path)) {
-				GSON.toJson(data, writer);
-			}
+			SafeFiles.write(path, json);
 		} catch (IOException e) {
 			NiceMerl.LOGGER.warn("Could not write {}", path, e);
+		}
+	}
+
+	/** Waits (up to 15 seconds) until the last change is on disk; at server stop. */
+	public static void flush() {
+		try {
+			WRITER.submit(MerlState::writePending).get(15, java.util.concurrent.TimeUnit.SECONDS);
+		} catch (Exception e) {
+			NiceMerl.LOGGER.warn("Waiting for {} to be saved: {}", path(), e.toString());
 		}
 	}
 

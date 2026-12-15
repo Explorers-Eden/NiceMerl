@@ -1,9 +1,4 @@
 # Minecraft Version(s): 26.4
-## Minecraft 26.4
-- Merl works on Minecraft 26.4 (this version is for 26.4 only; for 26.3, use 1.8.2)
-- She knows the new blocks, items, mobs and biomes by name, like the Frostbite and the Ice Caves
-- Block palettes can use the new calcite, packed ice, snow brick and soulshale blocks
-- New quiz questions about the new blocks and items
-- The advancement coach has a tip for the new "What Goes Around Comes Around" advancement
-- Fixed a fun fact: the Overworld has more than 50 biomes, not more than 60
-- Block palettes no longer suggest command blocks
+## Saving
+- What Merl remembers (state.json: pets, comment and celebration choices, what she knows about each player) is saved in the background, so the game never waits for the disk. On a slow disk, saving on the server thread could stall the server until the watchdog stopped it
+- state.json and nicemerl.json are written next to the real file and swapped in one step, so a crash or a kill in the middle can't leave them half-written; the last changes are saved when the server stops

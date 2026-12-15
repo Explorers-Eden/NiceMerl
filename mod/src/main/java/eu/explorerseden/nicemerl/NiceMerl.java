@@ -93,7 +93,10 @@ public class NiceMerl implements ModInitializer {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 				server.execute(() -> MerlReminders.deliver(handler.getPlayer(), System.currentTimeMillis())));
 
+		// Changes made while players are logged out during the stop are saved too.
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> MerlState.flush());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			MerlState.flush();
 			if (scheduler != null) {
 				scheduler.shutdownNow();
 				scheduler = null;
